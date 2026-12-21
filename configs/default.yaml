@@ -10,8 +10,7 @@ project:
     1: Drought-Stressed
 
 paths:
-  # Override via CLI flags on Kaggle (e.g. --raw-root /kaggle/input/maize-ngb-raw)
-  raw_root: /kaggle/input/zenodo-10991581
+  raw_root: /kaggle/input/datasets/rutviksupadhya/maize-dataset/maize_raw
   preprocessed_root: /kaggle/working/maize-preprocessed-224
   outputs_root: /kaggle/working/outputs
   zenodo_record_id: "10991581"
