@@ -18,31 +18,36 @@ paths:
 
 dataset:
   image_size: 224
-  # Banerjee et al. (2024) gantry specs per trial (verified on p.3 of Plannning.pdf)
+  # Verified directly against all 11 published Zenodo (10991581) ZIP archives:
+  # Total raw images = 34,233 (13,986 + 11,257 + 8,990). Every extracted Kaggle dir matches 1:1.
+  # Grid dimensions verified from Stage 0 contact sheets & index_all.csv:
+  # - Trial 1: 1120 frames/sweep = H=28 columns x V=40 vertical rows (h_major, raster)
+  # - Trial 2: 1120 frames/sweep = H=28 columns x V=40 vertical rows (h_major, raster)
+  # - Trial 3:  899 frames/sweep = H=31 columns x V=29 vertical rows (h_major, raster)
   trials:
     1:
       name: Trial001
       V: 40
-      H: 27
+      H: 28
       expected_days: 11
       drydown_start_day: 1
-      expected_images: 13987
+      expected_images: 13986
       stage: V4
     2:
       name: Trial002
       V: 40
       H: 28
-      expected_days: 9
+      expected_days: 6
       drydown_start_day: 4
-      expected_images: 15730
+      expected_images: 11257
       stage: V4
     3:
       name: Trial003
       V: 29
-      H: 29
-      expected_days: 9
+      H: 31
+      expected_days: 6
       drydown_start_day: 4
-      expected_images: 13422
+      expected_images: 8990
       stage: V3
 
   # Session filtering: morning session is ~6:10 a.m. local (10:xx UTC in EDT / 11:xx UTC in EST)
@@ -51,11 +56,10 @@ dataset:
     cluster_gap_hours: 2.0
     max_morning_utc_hour: 15
 
-  # Gantry scanning pattern: "raster" (left->right every row) or "serpentine" (alternates)
-  # Verify on Stage 0 contact sheets in notebooks/01_eda_and_index.ipynb!
-  gantry_pattern: serpentine
-  # Whether frame index orders V outer (row-major) or H outer (column-major)
-  index_order: v_major
+  # Gantry scanning pattern verified empirically from Stage 0 contact sheets:
+  # frame_idx increases bottom(pots) -> top(vents) per column, then moves left -> right.
+  gantry_pattern: raster
+  index_order: h_major
 
   # Plant mapping across the horizontal gantry sweep (4 plants side-by-side)
   # Plant 1 & 3 = Well-Watered (0); Plant 2 & 4 = Drought-Stressed (1)

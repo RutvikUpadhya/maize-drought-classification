@@ -34,6 +34,17 @@ maize-water-stress/
 └── maize_poc/                        # Original PoC kept intact for reference
 ```
 
+## Verified Dataset Summary (Zenodo 10991581)
+
+Confirmed directly via remote ZIP inspection of all 11 published Zenodo archives — every extracted Kaggle directory matches 1:1 (**34,233 total raw images**):
+
+| Trial | Stage | Gantry Grid (`V × H`, `h_major` + `raster`) | Raw Images | Raw Days | Morning Session 1 Days |
+|-------|-------|---------------------------------------------|------------|----------|------------------------|
+| Trial 1 | V4 | `40 × 28` (`1,120`/sweep) | `13,986` | `11` | `9` (Days 1–4, 6–10) |
+| Trial 2 | V4 | `40 × 28` (`1,120`/sweep) | `11,257` | `6` | `6` (Nov 6, 10–14) |
+| Trial 3 | V3 | `29 × 31` (`899`/sweep) | `8,990` | `6` | `4` (Dec 17–19, 21) |
+| **Total** | — | — | **`34,233`** | — | — |
+
 ## Kaggle Step-by-Step Workflow
 
 1. **Upload the code (once):** Either push `maize-water-stress/` to GitHub and set `REPO_URL` in cell 1, **or** upload the `maize-water-stress/` folder (minus `maize_poc/samples` if you like) as a private Kaggle Dataset named `maize-water-stress-code`.
