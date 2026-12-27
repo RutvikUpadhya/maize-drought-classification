@@ -25,6 +25,7 @@ import pandas as pd
 from tqdm import tqdm
 
 from src.data.index_zenodo import build_index, read_image_from_row
+from src.data.plant_registry import apply_row_filters, crop_patch, labeling_cfg, stem_visible_score
 from src.data.segment import extract_dual_views, make_qa_panel
 from src.utils import ensure_dir, load_config, save_json
 
@@ -54,10 +55,25 @@ def prepare_dataset(
     d_myel = ensure_dir(out / "masks" / "yel_stem")
     d_qa = ensure_dir(out / "qa_samples")
 
+    lab = labeling_cfg(cfg)
     if index_csv is not None and Path(index_csv).exists():
         print(f"[Prepare] Loading pre-built index: {index_csv}")
         df_idx = pd.read_csv(index_csv)
+        if "patch_x1" in df_idx.columns:
+            n0 = len(df_idx)
+            df_idx = apply_row_filters(df_idx, lab)
+            print(f"[Prepare] Per-plant patch index: kept {len(df_idx)}/{n0} patches "
+                  f"(Plants 2 & 3, max_v_idx={lab.get('max_v_idx') or 'not set'})")
+        elif lab.get("mode", "stem_registry") == "stem_registry":
+            raise RuntimeError(
+                "labeling.mode is 'stem_registry' but this index has no per-plant patches. "
+                "Run `python -m src.data.plant_registry all --index-csv <index_all.csv> --out-dir <dir>` "
+                "and pass <dir>/index_patches.csv here (or set labeling.mode: h_frac for the old behaviour)."
+            )
     else:
+        if lab.get("mode", "stem_registry") == "stem_registry":
+            raise RuntimeError("labeling.mode is 'stem_registry': pass --index-csv <dir>/index_patches.csv "
+                               "from src.data.plant_registry (frame-level labels are unreliable).")
         print(f"[Prepare] Building Stage 0 index from: {raw_root}")
         df_idx = build_index(raw_root, cfg, filter_session_1=True, filter_plants_23=True)
 
@@ -88,8 +104,13 @@ def prepare_dataset(
             if img_bgr is None:
                 skipped += 1
                 continue
+            is_patch = "patch_x1" in row.index and pd.notna(row["patch_x1"])
+            if is_patch:
+                # One vertical strip per plant, centred on that plant's stem
+                img_bgr = crop_patch(img_bgr, row)
 
             views = extract_dual_views(img_bgr, seg_cfg, out_size=img_size)
+            stem_vis = stem_visible_score(img_bgr, seg_cfg, lab) if is_patch else float("nan")
             sid = row["sample_id"]
             tid = int(row["trial_id"])
             day = int(row["day_num"])
@@ -151,6 +172,11 @@ def prepare_dataset(
                     "yel_y2": int(y2),
                     "image_w": int(orig_w),
                     "image_h": int(orig_h),
+                    # Per-plant labelling provenance (stem registry)
+                    "stem_x": round(float(row["stem_x"]), 4) if is_patch else float("nan"),
+                    "patch_x1": round(float(row["patch_x1"]), 4) if is_patch else float("nan"),
+                    "patch_x2": round(float(row["patch_x2"]), 4) if is_patch else float("nan"),
+                    "stem_visible": round(stem_vis, 3),
                 }
             )
     finally:
