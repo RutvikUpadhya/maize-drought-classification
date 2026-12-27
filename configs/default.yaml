@@ -69,6 +69,10 @@ dataset:
     3: {label: 0, h_frac_min: 0.50, h_frac_max: 0.75, keep: true}
     4: {label: 1, h_frac_min: 0.75, h_frac_max: 1.00, keep: false}
 
+  # NOTE: h_frac_min/h_frac_max are only used when labeling.mode = h_frac (old behaviour).
+  # With the stem registry, only `label` and `keep` are used: plant ids come from the
+  # left-to-right order of the stems found by src/data/plant_registry.py.
+
   # Optional filtering to only post-drydown days during training (false = all days like Banerjee)
   train_only_post_drydown: false
   # Horizontal/view block fraction held out within the train trial for early-stopping validation
@@ -78,6 +82,32 @@ dataset:
   # Image saving format for cached 224x224 dataset
   rgb_format: jpg         # jpg keeps cached dataset ~300-600 MB on Kaggle
   jpg_quality: 95
+
+labeling:
+  # Zenodo 10991581 has NO per-image labels: only "Plants 1 & 3 (from the left) are
+  # well-watered, Plants 2 & 4 are drought-stressed". Most frames show TWO plants, so
+  # labels are made per plant patch (like Banerjee et al.), not per frame.
+  # stem_registry: fit stem positions vs camera column, cut one patch per plant.
+  # h_frac: old per-frame labels from column quarters (NOT recommended: mixed frames).
+  mode: stem_registry
+  fit_max_v: 3                 # camera rows used to detect stems (stem bases visible)
+  fit_max_frames_per_trial: 600
+  stem_band: [0.62, 0.90]      # vertical band searched for stems (fraction of height)
+  peak_min_density: 0.05
+  peak_min_dist_frac: 0.25
+  smooth_sigma_frac: 0.0075
+  step_search: [0.005, 0.08, 0.0005]   # |d| search range, fraction of width per column
+  cluster_bandwidth: 0.02
+  n_plants: 4
+  patch_width_frac: 0.48       # ~ one plant spacing; patch is centred on the stem
+  min_visible_frac: 0.80       # drop patches cut off by more than 20% at the frame edge
+  stem_visible_band: 0.35
+  # Highest camera row (v_idx) to keep per trial: pick from v_strip_trial*_plant2.jpg
+  # (the last row that still shows the stem base). Empty = keep all rows.
+  max_v_idx: {}
+  # Optional manual override if a fit looks wrong, e.g.
+  # manual_centres: {1: {d: 0.0295, centres: [0.204, 0.686, 1.206, 1.706]}}
+  manual_centres: {}
 
 segmentation:
   # OpenCV HSV thresholds for NGB maize foliage (orange + coral-red)
